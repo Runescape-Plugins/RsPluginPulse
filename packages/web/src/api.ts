@@ -122,6 +122,15 @@ export interface PluginMeta {
   dateUpdated: string;
 }
 
+export interface PluginDependencyGraph {
+  plugins: { id: number; nameId: string; name: string; authorName: string; profileUrl: string; logoUrl: string | null; downloadsTotal: number }[];
+  dependencies: { pluginId: number; dependencyId: number }[];
+}
+
+export function getPluginDependencyGraph() {
+  return getJson<PluginDependencyGraph>("/api/dependencies");
+}
+
 export interface AuthorProfilePlugin {
   id: number;
   nameId: string;

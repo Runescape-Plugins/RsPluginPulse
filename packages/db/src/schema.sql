@@ -110,6 +110,14 @@ CREATE TABLE IF NOT EXISTS plugin_authors (
 
 CREATE INDEX IF NOT EXISTS plugin_authors_author_idx ON plugin_authors (author_id);
 
+-- Current mod.io dependency edges, refreshed alongside plugin metadata.
+CREATE TABLE IF NOT EXISTS plugin_dependencies (
+  plugin_id INTEGER NOT NULL REFERENCES plugins(id) ON DELETE CASCADE,
+  dependency_id INTEGER NOT NULL,
+  PRIMARY KEY (plugin_id, dependency_id)
+);
+CREATE INDEX IF NOT EXISTS plugin_dependencies_dependency_idx ON plugin_dependencies (dependency_id);
+
 -- Backs searchPluginsAndAuthors' `name/author_name ILIKE '%...%'` --
 -- without a trigram index those are sequential scans on every keystroke,
 -- since a leading wildcard can't use a plain btree.

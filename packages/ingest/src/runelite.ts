@@ -222,6 +222,7 @@ export async function fetchAllRuneLitePlugins(): Promise<IngestedMod[]> {
       ratingsNegative: 0,
       ratingsPercentagePositive: 0,
       ratingsDisplayText: "",
+      dependencies: [],
     });
   }
   return mods;

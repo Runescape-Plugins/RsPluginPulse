@@ -155,6 +155,12 @@ export interface IngestedMod {
   ratingsNegative: number;
   ratingsPercentagePositive: number;
   ratingsDisplayText: string;
+  dependencies: number[];
+}
+
+export interface PluginDependencyGraph {
+  plugins: { id: number; nameId: string; name: string; authorName: string; profileUrl: string; logoUrl: string | null; downloadsTotal: number }[];
+  dependencies: { pluginId: number; dependencyId: number }[];
 }
 
 export interface AuthorProfilePlugin {

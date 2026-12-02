@@ -13,6 +13,7 @@ import { pluginHref } from "../lib/links";
 const NAV_LINKS: { to: string; label: string; match: (path: string) => boolean }[] = [
   { to: "/", label: "Leaderboard", match: (p) => p === "/" },
   { to: "/compare", label: "Compare", match: (p) => p.startsWith("/compare") },
+  { to: "/dependencies", label: "Dependencies", match: (p) => p.startsWith("/dependencies") },
   { to: "/stats", label: "Stats", match: (p) => p.startsWith("/stats") },
   { to: "/api", label: "API", match: (p) => p.startsWith("/api") },
 ];
@@ -23,6 +24,7 @@ export function Header() {
   const { game, setGame } = useGame();
   const navigate = useNavigate();
   const location = useLocation();
+  const visibleNavLinks = game === "runelite" ? NAV_LINKS.filter((link) => link.to !== "/dependencies") : NAV_LINKS;
   const [updatedLabel, setUpdatedLabel] = useState<string | null>(null);
   const [rolling, setRolling] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,7 +93,7 @@ export function Header() {
         </Link>
 
         <nav className="pp-nav" aria-label="Main">
-          {NAV_LINKS.map((link) => (
+          {visibleNavLinks.map((link) => (
             <Link key={link.to} to={link.to} className="pp-nav__tab" aria-current={link.match(location.pathname) ? "page" : undefined}>
               {link.label}
             </Link>
@@ -172,7 +174,7 @@ export function Header() {
       {menuOpen && (
         <div className="pp-drawer">
           <nav className="pp-drawer__nav" aria-label="Main">
-            {NAV_LINKS.map((link) => {
+            {visibleNavLinks.map((link) => {
               const active = link.match(location.pathname);
               return (
                 <Link key={link.to} to={link.to} className="pp-drawer__item" aria-current={active ? "page" : undefined}>

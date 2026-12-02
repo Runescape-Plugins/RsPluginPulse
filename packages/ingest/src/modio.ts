@@ -18,8 +18,11 @@ export async function fetchAllMods(): Promise<IngestedMod[]> {
   // thousands RuneLite has), so one team-roster fetch per mod plus the
   // list pages above is cheap enough to just run concurrently with no
   // throttling.
-  const teams = await Promise.all(rawMods.map((mod) => fetchTeam(mod.id)));
-  return rawMods.map((mod, i) => toIngestedMod(mod, teams[i]));
+  const [teams, dependencies] = await Promise.all([
+    Promise.all(rawMods.map((mod) => fetchTeam(mod.id))),
+    Promise.all(rawMods.map((mod) => fetchDependencies(mod.id))),
+  ]);
+  return rawMods.map((mod, i) => toIngestedMod(mod, teams[i], dependencies[i]));
 }
 
 async function getModsPage(offset: number): Promise<any> {
@@ -51,6 +54,16 @@ async function fetchTeam(modId: number): Promise<any[]> {
   return json.data ?? [];
 }
 
+async function fetchDependencies(modId: number): Promise<number[]> {
+  const url = `${API_BASE}/games/@${GAME_NAME_ID}/mods/${modId}/dependencies`;
+  const response = await fetch(url, {
+    headers: { Accept: "application/json", "x-modio-origin": "web" },
+  });
+  if (!response.ok) throw new Error(`GET ${url} -> HTTP ${response.status}`);
+  const json = (await response.json()) as { data?: { id: number }[] };
+  return [...new Set<number>((json.data ?? []).map((entry) => Number(entry.id)).filter((id) => Number.isInteger(id) && id > 0))];
+}
+
 function toCoAuthor(member: any): CoAuthorIngest {
   return {
     authorId: member.user.id,
@@ -60,7 +73,7 @@ function toCoAuthor(member: any): CoAuthorIngest {
   };
 }
 
-function toIngestedMod(mod: any, team: any[]): IngestedMod {
+function toIngestedMod(mod: any, team: any[], dependencies: number[]): IngestedMod {
   const authorId = mod.submitted_by.id;
   const authorName = mod.submitted_by.username;
   const authorProfileUrl = mod.submitted_by.profile_url ?? `https://mod.io/u/${mod.submitted_by.name_id}`;
@@ -98,5 +111,6 @@ function toIngestedMod(mod: any, team: any[]): IngestedMod {
     ratingsNegative: mod.stats?.ratings_negative ?? 0,
     ratingsPercentagePositive: mod.stats?.ratings_percentage_positive ?? 0,
     ratingsDisplayText: mod.stats?.ratings_display_text ?? "",
+    dependencies,
   };
 }

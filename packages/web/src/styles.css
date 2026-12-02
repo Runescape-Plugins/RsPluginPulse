@@ -5580,6 +5580,61 @@ a:hover {
   padding: 4px 0;
 }
 
+/* RuneScape mod.io dependency graph */
+.dep-page { display: flex; flex-direction: column; gap: 18px; }
+.dep-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dep-stat { display: flex; flex-direction: column; gap: 5px; padding: 18px 20px; }
+.dep-stat strong { font-size: 25px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.dep-stat span { color: var(--muted); font-size: 13px; }
+.dep-map { padding: 16px; }
+.dep-map__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 2px 0 12px; }
+.dep-view-toggle, .dep-map__zoom { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface2); }
+.dep-view-toggle button, .dep-map__zoom button { min-width: 34px; height: 30px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; }
+.dep-view-toggle button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px #0003; }
+.dep-view-toggle button:hover, .dep-map__zoom button:hover { color: var(--text); }
+.dep-map__zoom { gap: 2px; }
+.dep-map__zoom button { min-width: 30px; font-size: 16px; }
+.dep-map__zoom button.dep-map__fit { min-width: 40px; font-size: 11px; }
+.dep-map__zoom span { min-width: 42px; color: var(--dim); text-align: center; font-size: 11px; font-variant-numeric: tabular-nums; }
+.dep-map__legend { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 3px 2px 13px; color: var(--muted); font-size: 12px; }
+.dep-map__legend-line { position: relative; width: 30px; height: 1px; background: var(--gold); }
+.dep-map__legend-line::after { content: ""; position: absolute; right: 0; top: -3px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 6px solid var(--gold); }
+.dep-map__legend-note { margin-left: auto; color: var(--dim); }
+.dep-map__canvas { max-width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: 9px; background-color: var(--surface2); background-image: radial-gradient(var(--line2) .8px, transparent .8px); background-size: 22px 22px; }
+.dep-map__canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.dep-map__svg { display: block; max-width: none; touch-action: none; user-select: none; }
+.dep-map__column-title { fill: var(--dim); font: 700 10px/1 sans-serif; letter-spacing: 1.4px; }
+.dep-map__column-rule { stroke: var(--line); stroke-width: 1; }
+.dep-edge { fill: none; stroke: var(--gold); stroke-width: 1.7; opacity: .62; }
+.dep-edge__arrow { fill: var(--gold); }
+.dep-node { cursor: pointer; }
+.dep-node__box { fill: var(--surface); stroke: var(--line2); stroke-width: 1; transition: stroke .15s, filter .15s; }
+.dep-node:hover .dep-node__box, .dep-node:focus .dep-node__box { stroke: var(--gold); stroke-width: 1.5; filter: drop-shadow(0 4px 8px #0005); }
+.dep-node__accent { fill: var(--gold); }
+.dep-node__logo { clip-path: inset(0 round 7px); }
+.dep-node__placeholder rect { fill: var(--surface2); stroke: var(--line); }
+.dep-node__placeholder text { fill: var(--gold); font: 18px sans-serif; }
+.dep-node__name { fill: var(--text); font: 600 12px/1.2 sans-serif; }
+.dep-node__author { fill: var(--muted); font: 11px/1.2 sans-serif; }
+.dep-node__count { fill: var(--gold); font: 700 10px/1 sans-serif; }
+.dep-circle-node { cursor: pointer; }
+.dep-circle-node__circle { fill: var(--surface); stroke: var(--gold); stroke-width: 2; transition: fill .15s, stroke-width .15s, filter .15s; }
+.dep-circle-node:hover .dep-circle-node__circle, .dep-circle-node:focus .dep-circle-node__circle { fill: var(--raise); stroke-width: 3; filter: drop-shadow(0 4px 8px #0005); }
+.dep-circle-node__logo { pointer-events: none; }
+.dep-circle-node__icon { fill: var(--gold); font: 700 25px/1 sans-serif; pointer-events: none; }
+.dep-graph-tip { position: fixed; z-index: 99999; pointer-events: none; transform: none; }
+.dep-map__footnote { margin: 12px 2px 0; color: var(--dim); font-size: 11px; line-height: 1.5; }
+.dep-empty { padding: 24px; color: var(--muted); font-size: 13px; }
+@media (max-width: 680px) {
+  .dep-summary { gap: 8px; }
+  .dep-stat { padding: 14px 11px; }
+  .dep-stat strong { font-size: 21px; }
+  .dep-stat span { font-size: 11px; }
+  .dep-map { padding: 12px; }
+  .dep-map__legend-note { flex-basis: 100%; margin-left: 39px; }
+  .dep-map__toolbar { align-items: flex-start; }
+}
+
 .cmp-suggest-empty {
   padding: 10px 14px;
   font-size: 13px;

@@ -42,6 +42,7 @@ import type {
   PluginRelease,
   PluginReleaseInput,
   PluginTrendPoint,
+  PluginDependencyGraph,
   SearchResult,
   SiteAdmin,
   SiteStats,
@@ -504,6 +505,19 @@ export async function upsertPluginsAndSnapshot(mods: IngestedMod[], capturedAt: 
       );
     }
 
+    // Refresh each mod's current dependency list in the same transaction as
+    // its metadata so the graph never mixes catalog runs.
+    await client.query(`DELETE FROM plugin_dependencies WHERE plugin_id = ANY($1::int[])`, [pluginIds]);
+    const dependencyRows = dedupedMods.flatMap((mod) => [...new Set(mod.dependencies ?? [])].map((dependencyId) => ({ plugin_id: mod.id, dependency_id: dependencyId })));
+    if (dependencyRows.length > 0) {
+      await client.query(
+        `INSERT INTO plugin_dependencies (plugin_id, dependency_id)
+         SELECT plugin_id, dependency_id FROM json_to_recordset($1::json) AS x(plugin_id int, dependency_id int)
+         ON CONFLICT DO NOTHING`,
+        [JSON.stringify(dependencyRows)],
+      );
+    }
+
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -511,6 +525,24 @@ export async function upsertPluginsAndSnapshot(mods: IngestedMod[], capturedAt: 
   } finally {
     client.release();
   }
+}
+
+export async function getPluginDependencyGraph(): Promise<PluginDependencyGraph> {
+  const pool = getPool();
+  const [plugins, dependencies] = await Promise.all([
+    pool.query(
+      `SELECT p.id, p.name_id AS "nameId", p.name, p.author_name AS "authorName", p.profile_url AS "profileUrl", p.logo_url AS "logoUrl", COALESCE(s.downloads_total, 0)::int AS "downloadsTotal"
+       FROM plugins p LEFT JOIN LATERAL (
+         SELECT downloads_total FROM plugin_snapshots WHERE plugin_id = p.id ORDER BY captured_at DESC LIMIT 1
+       ) s ON true WHERE p.game = 'runescape' ORDER BY p.name`,
+    ),
+    pool.query(
+      `SELECT d.plugin_id AS "pluginId", d.dependency_id AS "dependencyId"
+       FROM plugin_dependencies d JOIN plugins p ON p.id = d.plugin_id
+       WHERE p.game = 'runescape' ORDER BY d.plugin_id, d.dependency_id`,
+    ),
+  ]);
+  return { plugins: plugins.rows, dependencies: dependencies.rows };
 }
 
 // RuneLite's downloads_total is a live "currently reporting installs" gauge,

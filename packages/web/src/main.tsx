@@ -15,6 +15,7 @@ import { TagPage } from "./pages/TagPage";
 import { SiteStats } from "./pages/SiteStats";
 import { LegalPage } from "./pages/LegalPage";
 import { NotFound } from "./pages/NotFound";
+import { DependenciesPage } from "./pages/DependenciesPage";
 import { DiscordAuthProvider } from "./discord/DiscordAuthContext";
 import { DiscordLayout } from "./discord/DiscordLayout";
 import { DiscordLanding } from "./discord/DiscordLanding";
@@ -54,6 +55,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/tags/:slug" element={<TagPage />} />
               <Route path="/stats" element={<SiteStats />} />
               <Route path="/compare" element={<SiteStats />} />
+              <Route path="/dependencies" element={<DependenciesPage />} />
               <Route path="/terms" element={<LegalPage doc="terms" />} />
               <Route path="/privacy" element={<LegalPage doc="privacy" />} />
               <Route path="/cookies" element={<LegalPage doc="cookies" />} />
